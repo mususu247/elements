@@ -733,7 +733,7 @@ func (nd *Node) GetElementsByTagName(tag string) []*Node {
 	return list
 }
 
-func (nd *Node) FirstElementByTagName(tag string) *Node {
+func (nd *Node) GetFirstByTagName(tag string) *Node {
 	err := nd.check()
 	if err != nil {
 		return nil
@@ -761,6 +761,30 @@ func (nd *Node) FirstElementByTagName(tag string) *Node {
 		}
 	}
 	return nil
+}
+
+func (nd *Node) GetChildsByTagName(tag string) []*Node {
+	err := nd.check()
+	if err != nil {
+		return nil
+	}
+	var list []*Node
+
+	if len(tag) > 0 {
+		if tag[:1] == "$" {
+			return nil
+		}
+	} else {
+		return nil
+	}
+
+	childs := nd.getChildren()
+	for i := range childs {
+		if childs[i].name == tag {
+			list = append(list, childs[i])
+		}
+	}
+	return list
 }
 
 func (nd *Node) getNodesByAttribute(keys []string, find any, check bool) []*Node {
