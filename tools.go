@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"math"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -120,12 +121,10 @@ func removeDupStr(list []string) []string {
 func anyComp(src any, dst any) bool {
 	var err error
 
-	if dst != nil {
-		switch xd := dst.(type) {
-		case string:
-			if xd == "*" {
-				return true
-			}
+	switch xd := dst.(type) {
+	case string:
+		if xd == "*" {
+			return true
 		}
 	}
 
@@ -152,7 +151,7 @@ func anyComp(src any, dst any) bool {
 			return false
 		}
 
-		if xs == xxd {
+		if ok, _ := filepath.Match(xxd, xs); ok {
 			return true
 		}
 	case int:
@@ -177,9 +176,9 @@ func anyComp(src any, dst any) bool {
 		}
 
 		if err != nil {
-			return true
+			return false
 		}
-		if xs == xxd {
+		if xxd == xs {
 			return true
 		}
 	case int64:
@@ -204,7 +203,7 @@ func anyComp(src any, dst any) bool {
 		}
 
 		if err != nil {
-			return true
+			return false
 		}
 		if xs == xxd {
 			return true
@@ -233,7 +232,7 @@ func anyComp(src any, dst any) bool {
 		}
 
 		if err != nil {
-			return true
+			return false
 		}
 		if xs == xxd {
 			return true
@@ -266,7 +265,7 @@ func anyComp(src any, dst any) bool {
 		}
 
 		if err != nil {
-			return true
+			return false
 		}
 		if xs == xxd {
 			return true
@@ -295,7 +294,7 @@ func anyComp(src any, dst any) bool {
 		}
 
 		if err != nil {
-			return true
+			return false
 		}
 		if timeComp(xs, xxd) == 0 {
 			return true
