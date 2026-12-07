@@ -3,6 +3,7 @@ package elements
 import (
 	"bytes"
 	"encoding/base64"
+	"encoding/json/v2"
 	"encoding/xml"
 	"fmt"
 	"log"
@@ -320,11 +321,6 @@ func (nd *Node) removeChildAll() error {
 	for i := range nd.children {
 		num := nd.children[i]
 		if child, ok := doc.flat[num]; ok {
-			if child.name == "$index" {
-				if nd.name == "$friend" {
-					//nd.Friend.RemoveAll()
-				}
-			}
 			child.removeChildAll()
 			child.earth = nil
 			child.attri = nil
@@ -957,8 +953,6 @@ func (nd *Node) getHTML(tagList []string) string {
 			}
 		case "$space":
 		case "$alias":
-		case "$firend":
-		case "$index":
 		default:
 			text = text + "<" + childs[i].name
 			for k := range childs[i].attri {
@@ -1315,9 +1309,6 @@ func (nd *Node) getXML(ns map[string]string) string {
 			}
 		case "$space":
 		case "$alias":
-		case "$friend":
-		case "$index":
-		case "$link":
 		default:
 			text = text + "<" + tag
 			for k := range childs[i].attri {
@@ -1757,12 +1748,12 @@ func (nd *Node) Import(fileName string, kind string) error {
 		return err
 	}
 
+	if !FileExists(fullPath) {
+		return fmt.Errorf("(Error) not found file:'%v'", fullPath)
+	}
+
 	switch kind {
 	case ".html":
-		if !FileExists(fullPath) {
-			return fmt.Errorf("(Error) not found file:'%v'", fullPath)
-		}
-
 		var jsonData []byte
 		jsonData, err = os.ReadFile(fullPath)
 		if err != nil {
@@ -1772,10 +1763,6 @@ func (nd *Node) Import(fileName string, kind string) error {
 		text := string(jsonData)
 		nd.InnerHTML(text)
 	case ".xml":
-		if !FileExists(fullPath) {
-			return fmt.Errorf("(Error) not found file:'%v'", fullPath)
-		}
-
 		var jsonData []byte
 		jsonData, err = os.ReadFile(fullPath)
 		if err != nil {
@@ -1784,17 +1771,24 @@ func (nd *Node) Import(fileName string, kind string) error {
 
 		text := string(jsonData)
 		nd.InnerXML(text)
-	case "path":
-		if !FolderExists(fullPath) {
-			return fmt.Errorf("(Error) not found folder:'%v'", fullPath)
+	case ".json":
+		var jsonData []byte
+		jsonData, err = os.ReadFile(fullPath)
+		if err != nil {
+			return err
 		}
 
+		var tw Twig
+		err = json.Unmarshal(jsonData, &tw)
+		if err != nil {
+			return err
+		}
+
+		numList := make(map[int64]int64)
+		nd.fromTwig(&tw, numList)
+	case "path":
 		nd.GetPath(fileName)
 	case ".bin":
-		if !FileExists(fullPath) {
-			return fmt.Errorf("(Error) not found file:'%v'", fullPath)
-		}
-
 		var binData []byte
 		binData, err = os.ReadFile(fullPath)
 		if err != nil {
@@ -1825,6 +1819,15 @@ func (nd *Node) Export(fileName string, kind string) error {
 		text = nd.InnerHTML()
 	case ".xml":
 		text = nd.GetXML()
+	case ".json":
+		tw := nd.toTwig()
+
+		var jsonData []byte
+		jsonData, err = json.Marshal(tw)
+		if err != nil {
+			return err
+		}
+		text = string(jsonData)
 	case "path":
 		os.Mkdir(fullPath, 0755)
 		childs := nd.Children()

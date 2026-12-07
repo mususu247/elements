@@ -100,22 +100,6 @@ func (doc *Dom) Open(fileName string) error {
 	root := doc.Root()
 	root.fromTwig(&tw, numList)
 
-	links := root.getNodesByTagName("$link")
-	for i := range links {
-		if v, ok := links[i].attri["ref"]; ok {
-			var Num int64
-			switch x := v.(type) {
-			case int:
-				Num = int64(x)
-			case int64:
-				Num = x
-			case float64:
-				Num = int64(x)
-			}
-			ref := numList[Num]
-			links[i].attri["ref"] = ref
-		}
-	}
 	doc.fileName = fullPath
 	return nil
 }
